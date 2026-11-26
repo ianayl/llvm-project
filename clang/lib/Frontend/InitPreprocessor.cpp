@@ -1543,7 +1543,7 @@ static void InitializePredefinedMacros(const TargetInfo &TI,
       Builder.defineMacro("__OFFLOAD_ARCH_IGCA_RENDER_EXACT__");
   }
   if (Arch.isUnused() && LangOpts.SYCLIsDevice)
-    Builder.defineMacro("__OFFLOAD_ARCH_GENERIC__", "1");
+    Builder.defineMacro("__OFFLOAD_ARCH_INTEL_GENERIC__", "1");
 
   if (TI.hasInt128Type() && LangOpts.CPlusPlus && LangOpts.GNUMode) {
     // For each extended integer type, g++ defines a macro mapping the
