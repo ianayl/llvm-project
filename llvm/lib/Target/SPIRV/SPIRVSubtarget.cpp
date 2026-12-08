@@ -13,6 +13,7 @@
 #include "SPIRVSubtarget.h"
 
 #include "MCTargetDesc/SPIRVBaseInfo.h"
+#include "MCTargetDesc/SPIRVMCTargetDesc.h"
 #include "SPIRV.h"
 #include "SPIRVCommandLine.h"
 #include "SPIRVGlobalRegistry.h"
@@ -42,10 +43,11 @@ static bool isAtLeastVer(VersionTuple Target, VersionTuple VerToCompareTo) {
 SPIRVSubtarget::SPIRVSubtarget(const Triple &TT, const std::string &CPU,
                                const std::string &FS,
                                const SPIRVTargetMachine &TM)
-    : SPIRVGenSubtargetInfo(TT, CPU, /*TuneCPU=*/CPU, FS),
+    : SPIRVGenSubtargetInfo(TT, SPIRV::getGenericCPUName(CPU),
+                            /*TuneCPU=*/SPIRV::getGenericCPUName(CPU), FS),
       CLOpts(TM.getCLOpts()), PointerSize(TM.getPointerSizeInBits(/*AS=*/0)),
-      InstrInfo(initSubtargetDependencies(CPU, FS)), FrameLowering(*this),
-      TLInfo(TM, *this), TargetTriple(TT) {
+      InstrInfo(initSubtargetDependencies(SPIRV::getGenericCPUName(CPU), FS)),
+      FrameLowering(*this), TLInfo(TM, *this), TargetTriple(TT) {
   switch (TT.getSubArch()) {
   case Triple::SPIRVSubArch_v10:
     SPIRVVersion = VersionTuple(1, 0);

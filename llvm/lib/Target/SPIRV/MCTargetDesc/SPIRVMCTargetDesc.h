@@ -13,6 +13,7 @@
 #ifndef LLVM_LIB_TARGET_SPIRV_MCTARGETDESC_SPIRVMCTARGETDESC_H
 #define LLVM_LIB_TARGET_SPIRV_MCTARGETDESC_SPIRVMCTARGETDESC_H
 
+#include "llvm/ADT/StringRef.h"
 #include "llvm/Support/DataTypes.h"
 #include <cassert>
 
@@ -48,6 +49,17 @@ MCAsmBackend *createSPIRVAsmBackend(const Target &T, const MCSubtargetInfo &STI,
 #include "SPIRVGenSubtargetInfo.inc"
 
 namespace llvm::SPIRV {
+
+// Returns the "generic" CPU name SPIRV targets expects if CPU parameter is a
+// valid CPU for SPIRV, otherwise return the CPU parameter as-is.
+//
+// The only valid processor name for SPIRV is "generic", so -target-cpu strings
+// used during offloading causes issues for the SPIRV target. This function
+// converts accepted processor names to "generic" while invalid names are passed
+// on as-is to fail later. The original name is still available from
+// TargetMachine::getTargetCPU().
+StringRef getGenericCPUName(StringRef CPU);
+
 inline unsigned getIDFromRegister(unsigned Reg) {
   assert(Reg & (1U << 31));
   return Reg & ~(1U << 31);

@@ -21,6 +21,7 @@
 #include "llvm/MC/MCSubtargetInfo.h"
 #include "llvm/MC/TargetRegistry.h"
 #include "llvm/Support/Compiler.h"
+#include "llvm/TargetParser/IntelGPUTargetParser.h"
 
 #define GET_INSTRINFO_MC_DESC
 #define ENABLE_INSTR_PREDICATE_VERIFIER
@@ -45,9 +46,16 @@ static MCRegisterInfo *createSPIRVMCRegisterInfo(const Triple &TT) {
   return X;
 }
 
+StringRef SPIRV::getGenericCPUName(StringRef CPU) {
+  // Convert valid IGCA targets to 'generic', let everything else through as-is
+  // so that 'generic' is still 'generic', and invalid inputs are still invalid.
+  return IntelGPU::parseIGCATarget(CPU) ? StringRef("generic") : CPU;
+}
+
 static MCSubtargetInfo *
 createSPIRVMCSubtargetInfo(const Triple &TT, StringRef CPU, StringRef FS) {
-  return createSPIRVMCSubtargetInfoImpl(TT, CPU, /*TuneCPU*/ CPU, FS);
+  StringRef GenCPU = SPIRV::getGenericCPUName(CPU);
+  return createSPIRVMCSubtargetInfoImpl(TT, GenCPU, /*TuneCPU*/ GenCPU, FS);
 }
 
 static MCTargetStreamer *createTargetAsmStreamer(MCStreamer &S,
