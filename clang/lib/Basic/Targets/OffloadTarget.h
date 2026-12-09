@@ -50,7 +50,9 @@ public:
     return true;
   }
 
-  OffloadArch getOffloadArch() const override { return SelectedOffloadArch; }
+  /// \returns the selected OffloadArch, or OffloadArch::getUnused() if none
+  /// was selected.
+  OffloadArch getOffloadArch() const { return SelectedOffloadArch; }
 };
 
 } // namespace targets
