@@ -12,10 +12,10 @@
 
 #include "SPIR.h"
 #include "AMDGPU.h"
+#include "IntelGPU.h"
 #include "clang/Basic/MacroBuilder.h"
 #include "clang/Basic/TargetBuiltins.h"
 #include "llvm/TargetParser/AMDGPUTargetParser.h"
-#include "llvm/TargetParser/IntelGPUTargetParser.h"
 
 using namespace clang;
 using namespace clang::targets;
@@ -93,24 +93,9 @@ void BaseSPIRVTargetInfo::getTargetDefines(const LangOptions &Opts,
   if (getTriple().isVulkanOS())
     Builder.defineMacro("__VULKAN__");
 
-  // Define IGCA macros when compiling device code for an Intel IGCA target.
   // Only SYCL is receiving IGCA target support so far.
-  OffloadArch Arch = getOffloadArch();
-  if (Arch.isIntelIGCA() && Opts.SYCLIsDevice) {
-    llvm::IntelGPU::IGCATarget IGCA = Arch.igcaTarget();
-
-    const auto TT = Twine(IGCA.getTarget());
-    Builder.defineMacro("__OFFLOAD_ARCH_IGCA__", TT);
-    if (IGCA.isAnyCompute())
-      Builder.defineMacro("__OFFLOAD_ARCH_IGCA_COMPUTE__", TT);
-    if (IGCA.isAnyRender())
-      Builder.defineMacro("__OFFLOAD_ARCH_IGCA_RENDER__", TT);
-
-    if (IGCA.isComputeExact())
-      Builder.defineMacro("__OFFLOAD_ARCH_IGCA_COMPUTE_EXACT__", TT);
-    if (IGCA.isRenderExact())
-      Builder.defineMacro("__OFFLOAD_ARCH_IGCA_RENDER_EXACT__", TT);
-  }
+  if (Opts.SYCLIsDevice)
+    defineIntelIGCAMacros(Builder, getOffloadArch());
 }
 
 void SPIRVTargetInfo::getTargetDefines(const LangOptions &Opts,
